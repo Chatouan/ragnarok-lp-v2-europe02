@@ -27,14 +27,14 @@
   body{background:var(--night-2);color:var(--ivory);font-family:var(--body);overflow-x:hidden;
        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   img{display:block;max-width:100%}
-  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button{font-family:inherit;min-height:44px}
   :focus-visible{outline:3px solid var(--ice);outline-offset:3px;border-radius:8px}
 
   /* ---------- Header : logo V1, un seul exit = CTA ---------- */
   header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:14px;height:76px;
     padding:4px clamp(14px,4vw,44px);
     background:rgba(11,30,50,.97);border-bottom:2px solid rgba(231,169,52,.4)}
-  .brand{display:block;width:clamp(160px,18vw,244px);flex-shrink:0;text-decoration:none;cursor:pointer}
+  .brand{display:block;width:clamp(160px,18vw,244px);flex-shrink:0;text-decoration:none}
   .brand img{width:100%;height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
   /* Header logo: exact V1 artwork, height-capped with the empty top/bottom
      of the artwork cropped by object-fit so the bar stays ~76px. */
@@ -359,25 +359,18 @@
     .sticky .cta{margin:0;width:100%}
     .cta-big{width:100%;max-width:430px}
   }
-  /* V1 custom cursor ("nonos"): hosted original 40x40 Poring PNG from the
-     same to.dordir.com revision as the streaming videos, centre hotspot.
-     External URL (never a data URI / local asset) so the exported
-     single-file GitHub HTML keeps the cursor. Applied unconditionally
-     (no hover/pointer media gate) and with !important as the last cursor
-     rules in the sheet, to body, every element, and every clickable plus
-     its children (logo <img>, CTA <svg>/<span>, card photo/video/text),
-     so nothing falls back to the plain black arrow. Pointer fallback on
-     clickables if the image ever fails to load. */
-  body,body *{cursor:url("https://to.dordir.com/lp/5D4F/7J4/__afb_rev/fc83d818a609e9192fa3c4fe9230ba87/assets/cursors/poring.png") 20 20,auto!important}
-  body a[href],body a[href] *,body button,body button *,body summary,body [role="button"],
-  body .cta,body .cta *,body .brand,body .brand *,body .benefit,body .benefit *,
-  body .final-bg,body .class-card,body .class-card *,body .lang-btn,body .lang-opt,
-  body .sound-btn,body .sound-btn *,body .pol-links button,body .modal-close{
-    cursor:url("https://to.dordir.com/lp/5D4F/7J4/__afb_rev/fc83d818a609e9192fa3c4fe9230ba87/assets/cursors/poring.png") 20 20,pointer!important}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
   }
+  /* Plain system cursor: auto everywhere, pointer hand on every clickable
+     (and its children: logo img, CTA svg/span, card photo/video/text).
+     Last rules in the sheet, !important, no universal override. */
+  body{cursor:auto}
+  body a[href],body a[href] *,body button,body button *,
+  body .cta,body .cta *,body .brand,body .brand *,
+  body .benefit,body .benefit *,body .final-bg,body .final-bg *,
+  body .class-card,body .class-card *{cursor:pointer!important}
 </style>
 </head>
 <body>
