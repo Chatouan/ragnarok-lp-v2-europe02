@@ -24,6 +24,27 @@ footer{padding-bottom:48px}
 .sound-btn{bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media (min-width:1024px){.sticky{padding-left:clamp(28px,4vw,56px);padding-right:clamp(28px,4vw,56px)}}
 @media (max-width:760px){.sticky{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}.sticky .cta{font-size:17px;padding:14px 20px}}
+/* Header CTA: width reserved for the longest class label in each language,
+   so picking a class never moves the nav listing. */
+.main-nav{flex:0 0 auto}
+header .cta-head{flex:0 0 224px;width:224px;min-width:224px;max-width:224px;height:46px;padding:0 14px;gap:8px;font-size:14.5px;justify-content:center;text-align:center}
+header .cta-head svg{width:15px;height:15px}
+html[lang="th"] header .cta-head{flex-basis:218px;width:218px;min-width:218px;max-width:218px}
+html[lang="id"] header .cta-head{flex-basis:272px;width:272px;min-width:272px;max-width:272px;font-size:14px}
+html[lang="fil"] header .cta-head{flex-basis:312px;width:312px;min-width:312px;max-width:312px;font-size:13.5px}
+header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
+@media (max-width:760px){
+  header{gap:7px;padding-left:10px;padding-right:10px}
+  .brand-head{width:106px;height:48px}
+  .lang-btn{padding:8px 7px}
+  header .cta-head,html[lang="th"] header .cta-head,html[lang="id"] header .cta-head,html[lang="fil"] header .cta-head{flex-basis:140px;width:140px;min-width:140px;max-width:140px;height:46px;padding:4px 7px;gap:5px;font-size:11px;line-height:1.15}
+  header .cta-head svg{width:13px;height:13px}
+  header .cta-head #headerCtaLabel{white-space:normal}
+}
+@media (max-width:380px){
+  .brand-head{width:96px}
+  header .cta-head,html[lang="th"] header .cta-head,html[lang="id"] header .cta-head,html[lang="fil"] header .cta-head{flex-basis:132px;width:132px;min-width:132px;max-width:132px}
+}
 </style>
 </head>
 <body>
