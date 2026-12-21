@@ -1,23 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Analytics: single GTM event path; GA4 destination configured in this container. -->
+<!-- Google Tag Manager: basic consent mode, analytics only. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){window.dataLayer.push(arguments);}
-  // Default storage consent is denied until the host/CMP updates it.
   gtag('consent','default',{
     ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'
   });
   window.dataLayer.push({ga_measurement_id:'G-6PP0PPDTJT'});
-</script>
-<!-- Google Tag Manager -->
-<script>
-(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-NSCNFVLP');
+  var lpConsentKey='europe02_analytics_consent_v1', lpConsent=null, lpGtmLoaded=false;
+  try { var saved=localStorage.getItem(lpConsentKey); if(saved==='granted'||saved==='denied')lpConsent=saved; } catch(e){}
+  function lpLoadGtm(){
+    if(lpGtmLoaded||lpConsent!=='granted')return;
+    lpGtmLoaded=true;
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NSCNFVLP');
+  }
+  function lpSetConsent(choice){
+    if(choice!=='granted'&&choice!=='denied')return;
+    var wasLoaded=lpGtmLoaded;
+    lpConsent=choice;
+    try{localStorage.setItem(lpConsentKey,choice);}catch(e){}
+    gtag('consent','update',{analytics_storage:choice,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    if(choice==='granted')lpLoadGtm();
+    if(choice==='denied'&&wasLoaded)location.reload();
+  }
+  if(lpConsent==='granted'){
+    gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    lpLoadGtm();
+  }
 </script>
 <!-- End Google Tag Manager -->
 <meta charset="utf-8" />
@@ -65,6 +80,7 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
   header .cta-head,html[lang="th"] header .cta-head,html[lang="id"] header .cta-head,html[lang="fil"] header .cta-head{flex-basis:132px;width:132px;min-width:132px;max-width:132px}
 }
 #hero,#classes,#discover{scroll-margin-top:92px}.benefit .go{align-self:flex-start;display:inline-flex;min-height:44px;align-items:center}.benefit .go:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.consent-banner{position:fixed;z-index:65;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:45vh;overflow:auto;background:#102638;color:#fff4d9;border:1px solid #e7a934;border-radius:12px;padding:14px;box-shadow:0 6px 24px #0008;display:flex;align-items:center;gap:12px}.consent-banner[hidden]{display:none}.consent-banner p{font-size:13px;margin:5px 0;line-height:1.45}.consent-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}.consent-actions button{background:#18394c;border:1px solid #ffdf65;color:#fff4d9;padding:9px 13px;border-radius:7px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}.consent-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:650px){.consent-banner{flex-direction:column;align-items:stretch;bottom:calc(96px + env(safe-area-inset-bottom,0px))}.consent-actions{display:grid;grid-template-columns:1fr 1fr}.consent-actions button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -200,11 +216,12 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
 
   <footer>
     <a class="brand" data-nav-id="footer-logo" href="#hero" aria-label="Ragnarok: The New World"><span class="brand-art" aria-hidden="true"></span></a>
-    <p data-i18n="footer">Ragnarok: The New World is free to play and may include in game purchases. Windows PC through Steam. We recommend 12 GB RAM, about 30 GB available space and a broadband connection. You need a Steam account, and a separate Gravity account may be required by the game.</p>
+    <p data-i18n="footer">Ragnarok: The New World is free to play and may include in game purchases. Windows PC through Steam. Minimum 12 GB RAM, 30 GB free space and broadband connection; recommended RAM 16 GB. You need a Steam account, and a separate Gravity account may be required by the game.</p>
     <nav class="pol-links" aria-label="Policies">
       <button type="button" data-policy="privacy" data-i18n="polPrivacy">Privacy</button>
       <button type="button" data-policy="publisher" data-i18n="polPublisher">Publisher and contact</button>
       <button type="button" data-policy="cookies" data-i18n="polCookies">Cookies</button>
+      <button type="button" id="consentSettings" data-i18n="consentSettings">Cookie preferences</button>
       <button type="button" data-policy="terms" data-i18n="polTerms">Landing page terms</button>
     </nav>
   </footer>
@@ -218,6 +235,10 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
   </a>
 </div>
 
+<aside class="consent-banner" id="consentBanner" role="region" aria-labelledby="consentTitle" hidden>
+  <div><strong id="consentTitle" data-i18n="consentTitle">Analytics preferences</strong><p data-i18n="consentText">Allow optional analytics to help us improve this page? You can change your choice anytime.</p></div>
+  <div class="consent-actions"><button type="button" id="consentReject" data-i18n="consentReject">Reject analytics</button><button type="button" id="consentAccept" data-i18n="consentAccept">Allow analytics</button></div>
+</aside>
 <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
   <div class="modal-card">
     <div class="modal-head">
@@ -231,6 +252,7 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
 <script>
   var I18N = {
   en: {
+    consentSettings:"Cookie preferences", consentTitle:"Analytics preferences", consentText:"Allow optional analytics to help us improve this page? You can change your choice anytime.", consentReject:"Reject analytics", consentAccept:"Allow analytics",
     playFree:'Play FREE',
     navEvents:'Events', navDiscover:'Discover', navClasses:'Classes', navFaq:'FAQ',
     pill:'Free to play',
@@ -245,18 +267,19 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
     b2t:'Bosses are a party job', b2p:'One player holds the boss, one heals, the rest deal the damage. Solo is fine for levelling, but the big fights are built for a group.', b2go:'Play free',
     b3t:'Change class, keep your character', b3p:'Tired of swinging a sword? Switch to Mage or Acolyte on the same character and reset your skills. No need to start over.', b3go:'Play free',
     finalH2:'See you in Prontera', finalP:'Your party is already in Prontera. Come find them.',
-    footer:'Ragnarok: The New World is free to play and may include in game purchases. Windows PC through Steam. We recommend 12 GB RAM, about 30 GB available space and a broadband connection. You need a Steam account, and a separate Gravity account may be required by the game.',
+    footer:"Ragnarok: The New World is free to play and may include in-game purchases. Windows PC via Steam. Minimum 12 GB RAM, 30 GB free space and broadband connection; recommended RAM 16 GB. A Steam account is required; a separate Gravity account may be required.",
     stickyClass:'Play as {class}',
     soundHint:'Sound on', soundOff:'Sound off', langLabel:'Choose language',
     polPrivacy:'Privacy', polPublisher:'Publisher and contact', polCookies:'Cookies', polTerms:'Landing page terms', polClose:'Close',
     policies:{
-      privacy:{t:'Privacy', b:'<p><b>Last updated: 17 December 2026.</b></p><p>This landing page is published by Groupe Europe 02. It does not create an account and does not ask for your name, password or payment details.</p><p><b>What is kept on this page:</b> your language choice and any class you pick are kept only in this page\'s memory for this visit. Language may also appear in the <i>?lang=</i> address parameter. Neither is stored in a cookie or in browser storage.</p><p><b>Measurement and attribution:</b> the host may load Google Tag Manager / Google Analytics on this page. Where that measurement is enabled, events such as <i>page_view</i>, <i>scroll</i> and <i>steam_click</i> (a click on a play button) may be sent to Google Analytics to count visits and clicks. When you click a play button, an attribution parameter may pass through the affiliate link so the visit can be credited to this page before you reach Steam. Steam (Valve) and Gravity then process your data under their own privacy policies when you sign in, install or play.</p><p><b>Your rights:</b> you can ask us what data we hold about you and request correction or deletion at <span class="email">Kontakt@Europe02.com</span>. You can also block analytics cookies in your browser settings.</p>'},
-      publisher:{t:'Publisher and contact', b:'<p><b>Last updated: 17 December 2026.</b></p><p><b>Publisher:</b> Groupe Europe 02<br /><b>Contact:</b> <span class="email">Kontakt@Europe02.com</span></p><p>This is an independent advertising / affiliate landing page for Ragnarok: The New World. It is not operated by Valve (Steam) or by Gravity, and it is not the game itself: the play buttons use an affiliate link that takes you to Steam, where a Steam account is required and a separate Gravity account may be required by the game.</p><p>Ragnarok: The New World, Steam and all related artwork and trademarks belong to their respective owners.</p>'},
-      cookies:{t:'Cookies', b:'<p><b>Last updated: 17 December 2026.</b></p><ul><li><b>Language and class:</b> no cookie and no browser storage. Your language is detected from your browser or the <i>?lang=</i> link parameter, and any class you pick is kept only in page memory for this visit.</li><li><b>Analytics cookies (Google Tag Manager / Google Analytics):</b> only where the host has enabled that measurement and consent / Tag Manager consent settings allow it. They are used to count visits, scrolling and play-button clicks so we can improve this page, are set by Google, and expire according to Google\'s settings.</li><li><b>Attribution:</b> when you click a play button, an attribution parameter may pass through the affiliate link to Steam so the visit can be credited to this page.</li></ul><p>You can delete or block cookies at any time in your browser settings; the page still works without them. Questions: <span class="email">Kontakt@Europe02.com</span>.</p>'},
-      terms:{t:'Landing page terms', b:'<p><b>Last updated: 17 December 2026.</b></p><p>This page only presents the game. There is no account, no download and no game on this page itself.</p><p>The play buttons use an affiliate link that takes you to <b>Steam</b>. Ragnarok: The New World is <b>free to play on Windows PC</b> via Steam and may include <b>in game purchases</b>. A Steam account is required, and a separate <b>Gravity account</b> may be required by the game. Recommended: 12 GB RAM, about 30 GB available space and a broadband connection.</p><p>Availability, content and prices are decided by Steam and Gravity and can change. This is an independent advertising / affiliate page published by Groupe Europe 02, contact: <span class="email">Kontakt@Europe02.com</span>.</p>'}
+      privacy:{t:'Privacy', b:"<p><b>Last updated: 21 December 2026.</b></p><p>Publisher and contact: Groupe Europe 02 — Kontakt@Europe02.com. This page presents an independent affiliate offer and does not ask for registration, passwords or payment details.</p><p>To provide this page, hosting and media providers may process connection and device information. Language and class selections are held in page memory; the language may appear in the address parameter.</p><p>Optional analytics are based on your consent. If you allow analytics, Google Tag Manager may load Google Analytics 4 and measure page views, scrolling, navigation, play-button clicks, language and selected class. Google and hosting or affiliate providers may receive technical or attribution data and may process them in other countries. Retention and transfers depend on the relevant service and settings; contact us for details.</p><p>The affiliate link may carry attribution information to the offer provider. Steam and Gravity apply their own terms and privacy policies when you use their services.</p><p>You may withdraw analytics consent through Cookie preferences, and request access, correction, erasure, restriction or portability where applicable. You may also object or lodge a complaint with your competent data protection authority. Contact: Kontakt@Europe02.com.</p>"},
+      publisher:{t:'Publisher and contact', b:'<p><b>Last updated: 21 December 2026.</b></p><p><b>Publisher:</b> Groupe Europe 02<br /><b>Contact:</b> <span class="email">Kontakt@Europe02.com</span></p><p>This is an independent advertising / affiliate landing page for Ragnarok: The New World. It is not operated by Valve (Steam) or by Gravity, and it is not the game itself: the play buttons use an affiliate link that takes you to Steam, where a Steam account is required and a separate Gravity account may be required by the game.</p><p>Ragnarok: The New World, Steam and all related artwork and trademarks belong to their respective owners.</p>'},
+      cookies:{t:'Cookies', b:"<p><b>Last updated: 21 December 2026.</b></p><p>Only if you allow optional analytics will this page load its Google Tag Manager container. Otherwise this page's analytics events are not sent. Advertising consent stays denied.</p><p>Your analytics choice is saved locally in your browser when storage is available. Language and class selections are not saved to browser storage. Hosting and offer providers may use necessary storage or attribution independently.</p><p>Change or withdraw your choice at any time using Cookie preferences. Previously set cookies can be deleted in your browser settings. Retention depends on the configured analytics service.</p><p>Contact: Kontakt@Europe02.com.</p>"},
+      terms:{t:'Landing page terms', b:"<p><b>Last updated: 21 December 2026.</b></p><p>This page advertises an independent affiliate offer for Ragnarok: The New World. It is not the game itself or an official Valve or Gravity website.</p><p>The Play Free buttons may use an affiliate link; the publisher may receive compensation for eligible actions. The game is free to play on Windows PC via Steam and may contain in-game purchases.</p><p>Minimum: 12 GB RAM, 30 GB free space and broadband internet. Recommended RAM: 16 GB. A Steam account is required; the game may require a separate Gravity account.</p><p>Availability, content, system requirements and prices are determined by the game and platform providers and can change. Publisher: Groupe Europe 02 — Kontakt@Europe02.com.</p>"}
     }
   },
   th: {
+    consentSettings:"การตั้งค่าคุกกี้", consentTitle:"การตั้งค่าการวิเคราะห์", consentText:"อนุญาตการวิเคราะห์แบบไม่บังคับเพื่อช่วยปรับปรุงหน้านี้หรือไม่ คุณสามารถเปลี่ยนตัวเลือกได้ทุกเมื่อ", consentReject:"ไม่อนุญาต", consentAccept:"อนุญาต",
     playFree:'เล่นฟรี',
     navEvents:'อีเวนต์', navDiscover:'สำรวจ', navClasses:'อาชีพ', navFaq:'FAQ',
     pill:'เล่นฟรี',
@@ -271,18 +294,19 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
     b2t:'บอสต้องใช้ทั้งทีม', b2p:'คนหนึ่งรับบอสไว้ คนหนึ่งฮีล ที่เหลือทำดาเมจ เล่นคนเดียวเก็บเลเวลได้ แต่ไฟต์ใหญ่ ๆ ออกแบบมาสำหรับกลุ่ม', b2go:'เล่นฟรี',
     b3t:'เปลี่ยนอาชีพ ไม่ต้องสร้างตัวใหม่', b3p:'เบื่อเหวี่ยงดาบแล้ว? เปลี่ยนเป็น Mage หรือ Acolyte บนตัวละครเดิมและรีเซ็ตสกิลได้เลย ไม่ต้องเริ่มใหม่', b3go:'เล่นฟรี',
     finalH2:'เจอกันที่ Prontera', finalP:'เพื่อนร่วมทีมของคุณอยู่ใน Prontera แล้ว มาเจอกันเลย',
-    footer:'Ragnarok: The New World เล่นฟรีและอาจมีการซื้อในเกม Windows PC ผ่าน Steam แนะนำ RAM 12 GB พื้นที่ว่างประมาณ 30 GB และการเชื่อมต่อบรอดแบนด์ ต้องมีบัญชี Steam และเกมอาจต้องใช้บัญชี Gravity แยกต่างหาก',
+    footer:"Ragnarok: The New World เล่นฟรีและอาจมีการซื้อในเกม Windows PC ผ่าน Steam ขั้นต่ำ RAM 12 GB พื้นที่ว่าง 30 GB และอินเทอร์เน็ตบรอดแบนด์ แนะนำ RAM 16 GB ต้องมีบัญชี Steam และเกมอาจต้องใช้บัญชี Gravity แยกต่างหาก",
     stickyClass:'เล่นเป็น {class}',
     soundHint:'เปิดเสียง', soundOff:'ปิดเสียง', langLabel:'เลือกภาษา',
     polPrivacy:'ความเป็นส่วนตัว', polPublisher:'ผู้เผยแพร่และติดต่อ', polCookies:'คุกกี้', polTerms:'ข้อกำหนดหน้าเว็บ', polClose:'ปิด',
     policies:{
-      privacy:{t:'ความเป็นส่วนตัว', b:'<p><b>อัปเดตล่าสุด: 17 ธันวาคม 2026</b></p><p>หน้าเว็บนี้เผยแพร่โดย Groupe Europe 02 ไม่มีการสร้างบัญชี และไม่ขอชื่อ รหัสผ่าน หรือข้อมูลการชำระเงินของคุณ</p><p><b>สิ่งที่เก็บไว้ในหน้านี้:</b> ภาษาที่คุณเลือกและอาชีพที่คุณเลือกจะเก็บไว้เฉพาะในหน่วยความจำของหน้านี้สำหรับการเข้าชมครั้งนี้ ภาษาอาจปรากฏในพารามิเตอร์ <i>?lang=</i> ด้วย ทั้งสองอย่างไม่ได้เก็บในคุกกี้หรือพื้นที่จัดเก็บของเบราว์เซอร์</p><p><b>การวัดผลและการระบุแหล่งที่มา:</b> โฮสต์อาจโหลด Google Tag Manager / Google Analytics ในหน้านี้ หากเปิดใช้การวัดผลดังกล่าว อาจมีการส่งอีเวนต์ เช่น <i>page_view</i>, <i>scroll</i> และ <i>steam_click</i> (การคลิกปุ่มเล่น) ไปยัง Google Analytics เพื่อนับการเข้าชมและการคลิก เมื่อคุณคลิกปุ่มเล่น อาจมีการส่งพารามิเตอร์ระบุแหล่งที่มาผ่านลิงก์พันธมิตรเพื่อให้เครดิตแก่หน้านี้ก่อนคุณไปยัง Steam จากนั้น Steam (Valve) และ Gravity จะประมวลผลข้อมูลของคุณตามนโยบายของพวกเขาเมื่อคุณเข้าสู่ระบบ ติดตั้ง หรือเล่น</p><p><b>สิทธิ์ของคุณ:</b> คุณสามารถสอบถามข้อมูลที่เรามีเกี่ยวกับคุณ และขอแก้ไขหรือลบได้ที่ <span class="email">Kontakt@Europe02.com</span> และบล็อกคุกกี้วิเคราะห์ในการตั้งค่าเบราว์เซอร์ได้</p>'},
-      publisher:{t:'ผู้เผยแพร่และติดต่อ', b:'<p><b>อัปเดตล่าสุด: 17 ธันวาคม 2026</b></p><p><b>ผู้เผยแพร่:</b> Groupe Europe 02<br /><b>ติดต่อ:</b> <span class="email">Kontakt@Europe02.com</span></p><p>นี่คือหน้าโฆษณา / พันธมิตรอิสระสำหรับ Ragnarok: The New World ไม่ได้ดำเนินการโดย Valve (Steam) หรือ Gravity และไม่ใช่ตัวเกมเอง ปุ่มเล่นใช้ลิงก์พันธมิตรที่พาคุณไปยัง Steam ซึ่งต้องมีบัญชี Steam และเกมอาจต้องใช้บัญชี Gravity แยกต่างหาก</p><p>Ragnarok: The New World, Steam ภาพและเครื่องหมายการค้าที่เกี่ยวข้องเป็นของเจ้าของตามลำดับ</p>'},
-      cookies:{t:'คุกกี้', b:'<p><b>อัปเดตล่าสุด: 17 ธันวาคม 2026</b></p><ul><li><b>ภาษาและอาชีพ:</b> ไม่มีคุกกี้และไม่มีพื้นที่จัดเก็บของเบราว์เซอร์ ภาษาของคุณตรวจจับจากเบราว์เซอร์หรือพารามิเตอร์ <i>?lang=</i> และอาชีพที่คุณเลือกเก็บไว้เฉพาะในหน่วยความจำของหน้าสำหรับการเข้าชมครั้งนี้</li><li><b>คุกกี้วิเคราะห์ (Google Tag Manager / Google Analytics):</b> เฉพาะเมื่อโฮสต์เปิดใช้การวัดผลดังกล่าว และการตั้งค่าความยินยอม / ความยินยอมของ Tag Manager อนุญาตเท่านั้น ใช้นับการเข้าชม การเลื่อนหน้า และการคลิกปุ่มเล่นเพื่อปรับปรุงหน้านี้ ตั้งโดย Google และหมดอายุตามการตั้งค่าของ Google</li><li><b>การระบุแหล่งที่มา:</b> เมื่อคลิกปุ่มเล่น อาจมีการส่งพารามิเตอร์ระบุแหล่งที่มาผ่านลิงก์พันธมิตรไปยัง Steam เพื่อให้เครดิตแก่หน้านี้</li></ul><p>คุณสามารถลบหรือบล็อกคุกกี้ได้ทุกเมื่อในการตั้งค่าเบราว์เซอร์ หน้าเว็บยังใช้งานได้ สอบถาม: <span class="email">Kontakt@Europe02.com</span></p>'},
-      terms:{t:'ข้อกำหนดหน้าเว็บ', b:'<p><b>อัปเดตล่าสุด: 17 ธันวาคม 2026</b></p><p>หน้านี้เพียงนำเสนอเกมเท่านั้น ไม่มีบัญชี ไม่มีการดาวน์โหลด และไม่มีเกมในหน้านี้</p><p>ปุ่มเล่นใช้ลิงก์พันธมิตรที่พาคุณไปยัง <b>Steam</b> Ragnarok: The New World <b>เล่นฟรีบน Windows PC</b> ผ่าน Steam และอาจมี<b>การซื้อในเกม</b> ต้องมีบัญชี Steam และเกมอาจต้องใช้<b>บัญชี Gravity</b> แยกต่างหาก แนะนำ RAM 12 GB พื้นที่ว่างประมาณ 30 GB และการเชื่อมต่อบรอดแบนด์</p><p>ความพร้อมให้บริการ เนื้อหา และราคาเป็นไปตาม Steam และ Gravity และอาจเปลี่ยนแปลงได้ นี่คือหน้าโฆษณา / พันธมิตรอิสระโดย Groupe Europe 02, ติดต่อ: <span class="email">Kontakt@Europe02.com</span></p>'}
+      privacy:{t:'ความเป็นส่วนตัว', b:"<p><b>อัปเดตล่าสุด: 21 ธันวาคม 2026.</b></p><p>ผู้เผยแพร่และติดต่อ: Groupe Europe 02 — Kontakt@Europe02.com หน้านี้เป็นหน้าโฆษณาพันธมิตรอิสระและไม่ขอให้ลงทะเบียน รหัสผ่าน หรือข้อมูลการชำระเงิน</p><p>ผู้ให้บริการโฮสต์และสื่ออาจประมวลผลข้อมูลการเชื่อมต่อและอุปกรณ์เพื่อให้บริการหน้านี้ ภาษาและอาชีพที่เลือกเก็บไว้ในหน่วยความจำของหน้า ภาษาอาจปรากฏในพารามิเตอร์ของที่อยู่เว็บ</p><p>การวิเคราะห์แบบไม่บังคับขึ้นอยู่กับความยินยอมของคุณ หากอนุญาต Google Tag Manager อาจโหลด Google Analytics 4 เพื่อวัดการเข้าชม การเลื่อนหน้า การนำทาง การคลิกปุ่มเล่น ภาษาและอาชีพที่เลือก Google และผู้ให้บริการโฮสต์หรือพันธมิตรอาจได้รับข้อมูลทางเทคนิคหรือข้อมูลการระบุแหล่งที่มา และอาจประมวลผลในประเทศอื่น ระยะเวลาเก็บรักษาและการโอนข้อมูลขึ้นอยู่กับบริการและการตั้งค่าที่เกี่ยวข้อง โปรดติดต่อเราเพื่อขอรายละเอียด</p><p>ลิงก์พันธมิตรอาจส่งข้อมูลการระบุแหล่งที่มาไปยังผู้ให้บริการข้อเสนอ Steam และ Gravity ใช้ข้อกำหนดและนโยบายความเป็นส่วนตัวของตนเอง</p><p>คุณสามารถถอนความยินยอมผ่านการตั้งค่าคุกกี้ และขอเข้าถึง แก้ไข ลบ จำกัด หรือโอนย้ายข้อมูลตามกฎหมายที่ใช้บังคับ รวมถึงคัดค้านหรือร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลที่เกี่ยวข้อง ติดต่อ Kontakt@Europe02.com</p>"},
+      publisher:{t:'ผู้เผยแพร่และติดต่อ', b:'<p><b>อัปเดตล่าสุด: 21 ธันวาคม 2026</b></p><p><b>ผู้เผยแพร่:</b> Groupe Europe 02<br /><b>ติดต่อ:</b> <span class="email">Kontakt@Europe02.com</span></p><p>นี่คือหน้าโฆษณา / พันธมิตรอิสระสำหรับ Ragnarok: The New World ไม่ได้ดำเนินการโดย Valve (Steam) หรือ Gravity และไม่ใช่ตัวเกมเอง ปุ่มเล่นใช้ลิงก์พันธมิตรที่พาคุณไปยัง Steam ซึ่งต้องมีบัญชี Steam และเกมอาจต้องใช้บัญชี Gravity แยกต่างหาก</p><p>Ragnarok: The New World, Steam ภาพและเครื่องหมายการค้าที่เกี่ยวข้องเป็นของเจ้าของตามลำดับ</p>'},
+      cookies:{t:'คุกกี้', b:"<p><b>อัปเดตล่าสุด: 21 ธันวาคม 2026.</b></p><p>หน้านี้จะโหลด Google Tag Manager เฉพาะเมื่อคุณอนุญาตการวิเคราะห์แบบไม่บังคับ มิฉะนั้นจะไม่ส่งเหตุการณ์การวิเคราะห์จากหน้านี้ ความยินยอมสำหรับโฆษณายังคงถูกปฏิเสธ</p><p>ตัวเลือกการวิเคราะห์จะบันทึกในเบราว์เซอร์ของคุณเมื่อมีพื้นที่จัดเก็บ ภาษาและอาชีพที่เลือกจะไม่ถูกบันทึกในพื้นที่จัดเก็บของเบราว์เซอร์ ผู้ให้บริการโฮสต์และข้อเสนออาจใช้พื้นที่จัดเก็บที่จำเป็นหรือการระบุแหล่งที่มาแยกต่างหาก</p><p>เปลี่ยนหรือถอนความยินยอมได้ทุกเมื่อผ่านการตั้งค่าคุกกี้ สามารถลบคุกกี้ที่เคยบันทึกไว้ผ่านการตั้งค่าเบราว์เซอร์ ระยะเวลาเก็บรักษาขึ้นอยู่กับการตั้งค่าบริการวิเคราะห์</p><p>ติดต่อ Kontakt@Europe02.com</p>"},
+      terms:{t:'ข้อกำหนดหน้าเว็บ', b:"<p><b>อัปเดตล่าสุด: 21 ธันวาคม 2026.</b></p><p>หน้านี้โฆษณาข้อเสนอพันธมิตรอิสระสำหรับ Ragnarok: The New World ไม่ใช่ตัวเกมหรือเว็บไซต์อย่างเป็นทางการของ Valve หรือ Gravity</p><p>ปุ่มเล่นฟรีอาจใช้ลิงก์พันธมิตร ผู้เผยแพร่อาจได้รับค่าตอบแทนสำหรับการดำเนินการที่เข้าเกณฑ์ เกมเล่นฟรีบน Windows PC ผ่าน Steam และอาจมีการซื้อในเกม</p><p>ขั้นต่ำ: RAM 12 GB พื้นที่ว่าง 30 GB และอินเทอร์เน็ตบรอดแบนด์ แนะนำ RAM 16 GB ต้องมีบัญชี Steam และเกมอาจต้องใช้บัญชี Gravity แยกต่างหาก</p><p>ความพร้อมให้บริการ เนื้อหา ข้อกำหนดระบบ และราคากำหนดโดยผู้ให้บริการเกมและแพลตฟอร์มและอาจเปลี่ยนแปลง ผู้เผยแพร่ Groupe Europe 02 — Kontakt@Europe02.com</p>"}
     }
   },
   id: {
+    consentSettings:"Preferensi cookie", consentTitle:"Preferensi analitik", consentText:"Izinkan analitik opsional untuk membantu kami meningkatkan halaman ini? Anda dapat mengubah pilihan kapan saja.", consentReject:"Tolak analitik", consentAccept:"Izinkan analitik",
     playFree:'Main GRATIS',
     navEvents:'Event', navDiscover:'Jelajahi', navClasses:'Class', navFaq:'FAQ',
     pill:'Gratis dimainkan',
@@ -297,18 +321,19 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
     b2t:'Boss itu kerjaan party', b2p:'Satu orang menahan boss, satu heal, sisanya damage. Solo enak buat leveling, tapi fight besar memang dibuat untuk grup.', b2go:'Main gratis',
     b3t:'Ganti class, karakter tetap sama', b3p:'Bosan ayun pedang? Ganti jadi Mage atau Acolyte di karakter yang sama dan reset skill. Tidak perlu mulai dari nol.', b3go:'Main gratis',
     finalH2:'Sampai jumpa di Prontera', finalP:'Party-mu sudah di Prontera. Ayo temui mereka.',
-    footer:'Ragnarok: The New World gratis dimainkan dan mungkin berisi pembelian dalam game. Windows PC lewat Steam. Disarankan RAM 12 GB, ruang kosong sekitar 30 GB, dan koneksi broadband. Akun Steam diperlukan, dan akun Gravity terpisah mungkin diperlukan oleh game.',
+    footer:"Ragnarok: The New World gratis dimainkan dan mungkin berisi pembelian dalam game. Windows PC lewat Steam. Minimum RAM 12 GB, ruang kosong 30 GB dan koneksi broadband; RAM yang direkomendasikan 16 GB. Akun Steam diperlukan; akun Gravity terpisah mungkin diperlukan.",
     stickyClass:'Main sebagai {class}',
     soundHint:'Suara on', soundOff:'Matikan suara', langLabel:'Pilih bahasa',
     polPrivacy:'Privasi', polPublisher:'Penerbit dan kontak', polCookies:'Cookie', polTerms:'Ketentuan halaman', polClose:'Tutup',
     policies:{
-      privacy:{t:'Privasi', b:'<p><b>Terakhir diperbarui: 17 Desember 2026.</b></p><p>Halaman ini diterbitkan oleh Groupe Europe 02. Halaman ini tidak membuat akun dan tidak meminta nama, kata sandi, atau data pembayaranmu.</p><p><b>Yang disimpan di halaman ini:</b> pilihan bahasamu dan class yang kamu pilih hanya disimpan di memori halaman ini untuk kunjungan ini. Bahasa juga dapat muncul di parameter <i>?lang=</i>. Keduanya tidak disimpan dalam cookie atau penyimpanan browser.</p><p><b>Pengukuran dan atribusi:</b> host dapat memuat Google Tag Manager / Google Analytics di halaman ini. Jika pengukuran itu diaktifkan, event seperti <i>page_view</i>, <i>scroll</i>, dan <i>steam_click</i> (klik tombol main) dapat dikirim ke Google Analytics untuk menghitung kunjungan dan klik. Saat kamu mengklik tombol main, parameter atribusi dapat diteruskan melalui tautan afiliasi agar kunjungan ini tercatat untuk halaman ini sebelum kamu sampai ke Steam. Steam (Valve) dan Gravity kemudian memproses datamu menurut kebijakan mereka saat kamu masuk, menginstall, atau bermain.</p><p><b>Hakmu:</b> kamu dapat menanyakan data apa yang kami miliki tentangmu dan meminta koreksi atau penghapusan di <span class="email">Kontakt@Europe02.com</span>. Kamu juga dapat memblokir cookie analitik di pengaturan browser.</p>'},
-      publisher:{t:'Penerbit dan kontak', b:'<p><b>Terakhir diperbarui: 17 Desember 2026.</b></p><p><b>Penerbit:</b> Groupe Europe 02<br /><b>Kontak:</b> <span class="email">Kontakt@Europe02.com</span></p><p>Ini adalah halaman iklan / afiliasi independen untuk Ragnarok: The New World. Halaman ini tidak dioperasikan oleh Valve (Steam) atau Gravity, dan bukan gamenya sendiri: tombol main memakai tautan afiliasi yang membawamu ke Steam, di mana akun Steam diperlukan dan akun Gravity terpisah mungkin diperlukan oleh game.</p><p>Ragnarok: The New World, Steam, serta semua artwork dan merek terkait adalah milik pemiliknya masing-masing.</p>'},
-      cookies:{t:'Cookie', b:'<p><b>Terakhir diperbarui: 17 Desember 2026.</b></p><ul><li><b>Bahasa dan class:</b> tanpa cookie dan tanpa penyimpanan browser. Bahasamu dideteksi dari browser atau parameter <i>?lang=</i>, dan class yang kamu pilih hanya disimpan di memori halaman untuk kunjungan ini.</li><li><b>Cookie analitik (Google Tag Manager / Google Analytics):</b> hanya jika host mengaktifkan pengukuran itu dan pengaturan persetujuan / persetujuan Tag Manager mengizinkannya. Dipakai menghitung kunjungan, scroll, dan klik tombol main agar halaman ini bisa ditingkatkan, dipasang oleh Google, dan kedaluwarsa menurut pengaturan Google.</li><li><b>Atribusi:</b> saat kamu mengklik tombol main, parameter atribusi dapat diteruskan melalui tautan afiliasi ke Steam agar kunjungan ini tercatat untuk halaman ini.</li></ul><p>Kamu dapat menghapus atau memblokir cookie kapan saja di pengaturan browser; halaman tetap berfungsi. Pertanyaan: <span class="email">Kontakt@Europe02.com</span>.</p>'},
-      terms:{t:'Ketentuan halaman', b:'<p><b>Terakhir diperbarui: 17 Desember 2026.</b></p><p>Halaman ini hanya memperkenalkan game. Tidak ada akun, unduhan, atau game di halaman ini sendiri.</p><p>Tombol main memakai tautan afiliasi yang membawamu ke <b>Steam</b>. Ragnarok: The New World <b>gratis dimainkan di Windows PC</b> lewat Steam dan mungkin berisi <b>pembelian dalam game</b>. Akun Steam diperlukan, dan <b>akun Gravity</b> terpisah mungkin diperlukan oleh game. Disarankan: RAM 12 GB, ruang kosong sekitar 30 GB, dan koneksi broadband.</p><p>Ketersediaan, konten, dan harga ditentukan oleh Steam dan Gravity dan dapat berubah. Ini halaman iklan / afiliasi independen dari Groupe Europe 02, kontak: <span class="email">Kontakt@Europe02.com</span>.</p>'}
+      privacy:{t:'Privasi', b:"<p><b>Terakhir diperbarui: 21 Desember 2026.</b></p><p>Penerbit dan kontak: Groupe Europe 02 — Kontakt@Europe02.com. Halaman ini menyajikan penawaran afiliasi independen dan tidak meminta pendaftaran, kata sandi, atau informasi pembayaran.</p><p>Untuk menyediakan halaman ini, penyedia hosting dan media dapat memproses informasi koneksi dan perangkat. Pilihan bahasa dan class disimpan dalam memori halaman; bahasa dapat muncul di parameter alamat.</p><p>Analitik opsional bergantung pada persetujuan Anda. Jika diizinkan, Google Tag Manager dapat memuat Google Analytics 4 untuk mengukur kunjungan halaman, scroll, navigasi, klik tombol main, bahasa dan class pilihan. Google serta penyedia hosting atau afiliasi dapat menerima data teknis atau atribusi dan memprosesnya di negara lain. Retensi dan transfer bergantung pada layanan dan pengaturannya; hubungi kami untuk detail.</p><p>Tautan afiliasi dapat membawa informasi atribusi ke penyedia penawaran. Steam dan Gravity menerapkan ketentuan dan kebijakan privasi sendiri saat layanan mereka digunakan.</p><p>Anda dapat menarik persetujuan melalui Preferensi cookie dan meminta akses, koreksi, penghapusan, pembatasan atau portabilitas jika berlaku. Anda juga dapat mengajukan keberatan atau pengaduan kepada otoritas perlindungan data yang berwenang. Kontak: Kontakt@Europe02.com.</p>"},
+      publisher:{t:'Penerbit dan kontak', b:'<p><b>Terakhir diperbarui: 21 Desember 2026.</b></p><p><b>Penerbit:</b> Groupe Europe 02<br /><b>Kontak:</b> <span class="email">Kontakt@Europe02.com</span></p><p>Ini adalah halaman iklan / afiliasi independen untuk Ragnarok: The New World. Halaman ini tidak dioperasikan oleh Valve (Steam) atau Gravity, dan bukan gamenya sendiri: tombol main memakai tautan afiliasi yang membawamu ke Steam, di mana akun Steam diperlukan dan akun Gravity terpisah mungkin diperlukan oleh game.</p><p>Ragnarok: The New World, Steam, serta semua artwork dan merek terkait adalah milik pemiliknya masing-masing.</p>'},
+      cookies:{t:'Cookie', b:"<p><b>Terakhir diperbarui: 21 Desember 2026.</b></p><p>Halaman ini hanya memuat Google Tag Manager jika Anda mengizinkan analitik opsional. Jika tidak, peristiwa analitik halaman ini tidak dikirim. Persetujuan iklan tetap ditolak.</p><p>Pilihan analitik disimpan secara lokal di browser bila penyimpanan tersedia. Pilihan bahasa dan class tidak disimpan di penyimpanan browser. Penyedia hosting dan penawaran dapat menggunakan penyimpanan yang diperlukan atau atribusi secara terpisah.</p><p>Ubah atau tarik persetujuan kapan saja melalui Preferensi cookie. Cookie yang sebelumnya disetel dapat dihapus melalui pengaturan browser. Retensi bergantung pada layanan analitik yang dikonfigurasi.</p><p>Kontak: Kontakt@Europe02.com.</p>"},
+      terms:{t:'Ketentuan halaman', b:"<p><b>Terakhir diperbarui: 21 Desember 2026.</b></p><p>Halaman ini mengiklankan penawaran afiliasi independen Ragnarok: The New World. Ini bukan game itu sendiri atau situs resmi Valve maupun Gravity.</p><p>Tombol main gratis dapat memakai tautan afiliasi; penerbit dapat menerima kompensasi untuk tindakan yang memenuhi syarat. Game gratis dimainkan di Windows PC melalui Steam dan mungkin memiliki pembelian dalam game.</p><p>Minimum RAM 12 GB, ruang kosong 30 GB dan internet broadband. RAM yang direkomendasikan 16 GB. Akun Steam diperlukan; game mungkin memerlukan akun Gravity terpisah.</p><p>Ketersediaan, konten, persyaratan sistem dan harga ditentukan oleh penyedia game dan platform serta dapat berubah. Penerbit Groupe Europe 02 — Kontakt@Europe02.com.</p>"}
     }
   },
   fil: {
+    consentSettings:"Mga setting ng cookies", consentTitle:"Mga setting ng analytics", consentText:"Payagan ang opsyonal na analytics upang mapahusay ang page na ito? Maaari mong baguhin ang iyong pinili anumang oras.", consentReject:"Tanggihan ang analytics", consentAccept:"Payagan ang analytics",
     playFree:'Maglaro LIBRE',
     navEvents:'Events', navDiscover:'Tuklasin', navClasses:'Classes', navFaq:'FAQ',
     pill:'Libreng laro',
@@ -323,15 +348,15 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
     b2t:'Pang-party ang mga boss', b2p:'Isa ang hahawak sa boss, isa ang mag-heal, ang iba ang damage. Okay ang solo sa levelling, pero ang malalaking laban ay ginawa para sa grupo.', b2go:'Maglaro nang libre',
     b3t:'Magpalit ng class, same character', b3p:'Sawa na sa espada? Magpalit sa Mage o Acolyte sa parehong character at i-reset ang skills. Hindi kailangang magsimula ulit.', b3go:'Maglaro nang libre',
     finalH2:'Kita-kits sa Prontera', finalP:'Nasa Prontera na ang party mo. Halika, hanapin mo sila.',
-    footer:'Libre ang Ragnarok: The New World at maaaring may in game purchases. Windows PC sa Steam. Inirerekomenda ang 12 GB RAM, humigit-kumulang 30 GB free space, at broadband connection. Kailangan ng Steam account, at maaaring kailanganin ng game ang hiwalay na Gravity account.',
+    footer:"Libre ang Ragnarok: The New World at maaaring may in-game purchases. Windows PC sa Steam. Minimum 12 GB RAM, 30 GB free space at broadband connection; recommended RAM 16 GB. Kailangan ng Steam account; maaaring kailanganin ang hiwalay na Gravity account.",
     stickyClass:'Maglaro bilang {class}',
     soundHint:'Sound on', soundOff:'I-off ang tunog', langLabel:'Piliin ang wika',
     polPrivacy:'Privacy', polPublisher:'Publisher at contact', polCookies:'Cookies', polTerms:'Terms ng landing page', polClose:'Isara',
     policies:{
-      privacy:{t:'Privacy', b:'<p><b>Huling update: 17 Disyembre 2026.</b></p><p>Ang page na ito ay inilathala ng Groupe Europe 02. Hindi ito gumagawa ng account at hindi humihingi ng pangalan, password, o payment details mo.</p><p><b>Ano ang iniimbak sa page na ito:</b> ang pinili mong wika at anumang class na piliin mo ay nasa memory lang ng page na ito para sa visit na ito. Maaari ring lumabas ang wika sa <i>?lang=</i> parameter. Hindi iniimbak ang alinman sa cookie o browser storage.</p><p><b>Measurement at attribution:</b> maaaring mag-load ang host ng Google Tag Manager / Google Analytics sa page na ito. Kung naka-enable ang measurement na iyon, maaaring ipadala sa Google Analytics ang mga event tulad ng <i>page_view</i>, <i>scroll</i>, at <i>steam_click</i> (click sa play button) para bilangin ang visits at clicks. Kapag nag-click ka ng play button, maaaring ipasa ang attribution parameter sa affiliate link para ma-credit ang visit sa page na ito bago ka makarating sa Steam. Ang Steam (Valve) at Gravity ang magpo-process ng data mo ayon sa sarili nilang privacy policies kapag nag-sign in, nag-install, o naglaro ka.</p><p><b>Mga karapatan mo:</b> maaari mong itanong kung anong data ang hawak namin tungkol sa iyo at humiling ng correction o deletion sa <span class="email">Kontakt@Europe02.com</span>. Maaari mo ring i-block ang analytics cookies sa browser settings mo.</p>'},
-      publisher:{t:'Publisher at contact', b:'<p><b>Huling update: 17 Disyembre 2026.</b></p><p><b>Publisher:</b> Groupe Europe 02<br /><b>Contact:</b> <span class="email">Kontakt@Europe02.com</span></p><p>Ito ay independent na advertising / affiliate landing page para sa Ragnarok: The New World. Hindi ito pinapatakbo ng Valve (Steam) o ng Gravity, at hindi ito ang game mismo: gumagamit ang play buttons ng affiliate link na dadalhin ka sa Steam, kung saan kailangan ng Steam account at maaaring kailanganin ng game ang hiwalay na Gravity account.</p><p>Ang Ragnarok: The New World, Steam, at lahat ng kaugnay na artwork at trademarks ay pag-aari ng kani-kanilang may-ari.</p>'},
-      cookies:{t:'Cookies', b:'<p><b>Huling update: 17 Disyembre 2026.</b></p><ul><li><b>Wika at class:</b> walang cookie at walang browser storage. Ang wika mo ay nade-detect mula sa browser o sa <i>?lang=</i> parameter, at ang class na piliin mo ay nasa page memory lang para sa visit na ito.</li><li><b>Analytics cookies (Google Tag Manager / Google Analytics):</b> kung in-enable lang ng host ang measurement na iyon at pinapayagan ito ng consent / Tag Manager consent settings. Ginagamit para bilangin ang visits, scroll, at play-button clicks para mapabuti ang page, inilalagay ng Google, at nag-e-expire ayon sa settings ng Google.</li><li><b>Attribution:</b> kapag nag-click ka ng play button, maaaring ipasa ang attribution parameter sa affiliate link papuntang Steam para ma-credit ang visit sa page na ito.</li></ul><p>Maaari mong burahin o i-block ang cookies kahit kailan sa browser settings; gagana pa rin ang page. Mga tanong: <span class="email">Kontakt@Europe02.com</span>.</p>'},
-      terms:{t:'Terms ng landing page', b:'<p><b>Huling update: 17 Disyembre 2026.</b></p><p>Ipinapakita lang ng page na ito ang game. Walang account, download, o game sa page mismo.</p><p>Gumagamit ang play buttons ng affiliate link na dadalhin ka sa <b>Steam</b>. Ang Ragnarok: The New World ay <b>libreng laruin sa Windows PC</b> sa Steam at maaaring may <b>in game purchases</b>. Kailangan ng Steam account, at maaaring kailanganin ng game ang hiwalay na <b>Gravity account</b>. Inirerekomenda: 12 GB RAM, humigit-kumulang 30 GB free space, at broadband connection.</p><p>Ang availability, content, at presyo ay ayon sa Steam at Gravity at maaaring magbago. Ito ay independent na advertising / affiliate page ng Groupe Europe 02, contact: <span class="email">Kontakt@Europe02.com</span>.</p>'}
+      privacy:{t:'Privacy', b:"<p><b>Huling update: 21 Disyembre 2026.</b></p><p>Publisher at contact: Groupe Europe 02 — Kontakt@Europe02.com. Independent affiliate offer ang page na ito at hindi humihingi ng registration, password o payment details.</p><p>Maaaring iproseso ng hosting at media providers ang connection at device information upang maihatid ang page. Ang language at class na pinili ay nasa page memory; maaaring lumabas ang wika sa address parameter.</p><p>Nakabatay sa iyong pahintulot ang opsyonal na analytics. Kung papayagan, maaaring i-load ng Google Tag Manager ang Google Analytics 4 upang sukatin ang page views, scroll, navigation, play-button clicks, wika at class na pinili. Maaaring makatanggap ang Google, hosting o affiliate providers ng technical o attribution data at iproseso ito sa ibang bansa. Ang retention at transfer ay depende sa serbisyo at settings; makipag-ugnayan sa amin para sa detalye.</p><p>Maaaring magpasa ang affiliate link ng attribution information sa offer provider. May sariling terms at privacy policies ang Steam at Gravity kapag ginagamit ang kanilang serbisyo.</p><p>Maaari mong bawiin ang pahintulot sa Mga setting ng cookies at humiling ng access, correction, deletion, restriction o portability kung naaangkop. Maaari ka ring tumutol o magreklamo sa angkop na data protection authority. Contact: Kontakt@Europe02.com.</p>"},
+      publisher:{t:'Publisher at contact', b:'<p><b>Huling update: 21 Disyembre 2026.</b></p><p><b>Publisher:</b> Groupe Europe 02<br /><b>Contact:</b> <span class="email">Kontakt@Europe02.com</span></p><p>Ito ay independent na advertising / affiliate landing page para sa Ragnarok: The New World. Hindi ito pinapatakbo ng Valve (Steam) o ng Gravity, at hindi ito ang game mismo: gumagamit ang play buttons ng affiliate link na dadalhin ka sa Steam, kung saan kailangan ng Steam account at maaaring kailanganin ng game ang hiwalay na Gravity account.</p><p>Ang Ragnarok: The New World, Steam, at lahat ng kaugnay na artwork at trademarks ay pag-aari ng kani-kanilang may-ari.</p>'},
+      cookies:{t:'Cookies', b:"<p><b>Huling update: 21 Disyembre 2026.</b></p><p>Ilo-load lamang ng page na ito ang Google Tag Manager kung pinayagan mo ang opsyonal na analytics. Kung hindi, hindi ipapadala ang analytics events ng page. Mananatiling denied ang advertising consent.</p><p>Sine-save nang lokal sa browser ang iyong analytics choice kung available ang storage. Hindi sine-save sa browser storage ang wika o class na pinili. Maaaring gumamit nang hiwalay ang hosting at offer providers ng necessary storage o attribution.</p><p>Baguhin o bawiin ang iyong pahintulot sa Mga setting ng cookies anumang oras. Maaaring burahin ang dating cookies sa browser settings. Depende sa configured analytics service ang retention.</p><p>Contact: Kontakt@Europe02.com.</p>"},
+      terms:{t:'Terms ng landing page', b:"<p><b>Huling update: 21 Disyembre 2026.</b></p><p>Nag-aanunsyo ang page na ito ng independent affiliate offer para sa Ragnarok: The New World. Hindi ito ang game mismo o opisyal na website ng Valve o Gravity.</p><p>Maaaring gumamit ng affiliate link ang Play Free buttons; maaaring makatanggap ang publisher ng bayad para sa eligible actions. Libre itong laruin sa Windows PC sa Steam at maaaring may in-game purchases.</p><p>Minimum 12 GB RAM, 30 GB free storage at broadband internet. Recommended RAM 16 GB. Kailangan ng Steam account; maaaring kailanganin ng game ang hiwalay na Gravity account.</p><p>Ang availability, content, system requirements at presyo ay desisyon ng game at platform providers at maaaring magbago. Publisher Groupe Europe 02 — Kontakt@Europe02.com.</p>"}
     }
   }
   };
@@ -598,7 +623,7 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
 
   // One event path: GTM custom event, no duplicate direct gtag call.
   function pushTracking(payload) {
-    window.dataLayer = window.dataLayer || [];
+    if (lpConsent !== "granted") return;
     window.dataLayer.push(payload);
   }
   document.querySelectorAll('a[data-cta]').forEach(function (el) {
@@ -653,7 +678,19 @@ header .cta-head #headerCtaLabel{white-space:nowrap;text-align:center}
     });
   }
 
+  var consentBanner=document.getElementById('consentBanner');
+  document.getElementById('consentSettings').addEventListener('click',function(){
+    consentBanner.hidden=false;
+    document.getElementById('consentReject').focus();
+  });
+  function closeConsent(choice){
+    lpSetConsent(choice);
+    consentBanner.hidden=true;
+  }
+  document.getElementById('consentAccept').addEventListener('click',function(){closeConsent('granted');});
+  document.getElementById('consentReject').addEventListener('click',function(){closeConsent('denied');});
   applyLang(detectLang());
+  consentBanner.hidden=lpConsent!==null;
 </script>
 </body>
 </html>
